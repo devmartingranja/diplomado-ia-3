@@ -34,6 +34,16 @@ function renderTask(task) {
     taskTextSpan.className = 'task-text';
     taskTextSpan.textContent = task.text;
 
+    const buttonsContainer = document.createElement('div');
+    buttonsContainer.className = 'task-buttons';
+
+    const editButton = document.createElement('button');
+    editButton.className = 'task-edit';
+    editButton.textContent = 'Editar';
+    editButton.addEventListener('click', function() {
+        showEditModal(task.id, task.text);
+    });
+
     const deleteButton = document.createElement('button');
     deleteButton.className = 'task-delete';
     deleteButton.textContent = 'Eliminar';
@@ -42,9 +52,12 @@ function renderTask(task) {
         taskItem.remove();
     });
 
+    buttonsContainer.appendChild(editButton);
+    buttonsContainer.appendChild(deleteButton);
+
     taskItem.appendChild(checkbox);
     taskItem.appendChild(taskTextSpan);
-    taskItem.appendChild(deleteButton);
+    taskItem.appendChild(buttonsContainer);
 
     taskList.appendChild(taskItem);
 }
@@ -87,10 +100,93 @@ function updateTaskStatus(taskId, completed) {
     }
 }
 
+function updateTaskText(taskId, newText) {
+    const tasks = getTasks();
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        task.text = newText;
+        saveTasks(tasks);
+        const taskElement = document.querySelector(`[data-task-id="${taskId}"] .task-text`);
+        if (taskElement) {
+            taskElement.textContent = newText;
+        }
+    }
+}
+
 function deleteTask(taskId) {
     const tasks = getTasks();
     const filteredTasks = tasks.filter(t => t.id !== taskId);
     saveTasks(filteredTasks);
+}
+
+function showEditModal(taskId, currentText) {
+    const modal = document.createElement('div');
+    modal.className = 'edit-modal';
+
+    const modalContent = document.createElement('div');
+    modalContent.className = 'edit-modal-content';
+
+    const title = document.createElement('h2');
+    title.textContent = 'Editar Tarea';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = currentText;
+    input.placeholder = 'Ingresa el nuevo texto de la tarea';
+
+    const buttonsDiv = document.createElement('div');
+    buttonsDiv.className = 'edit-modal-buttons';
+
+    const saveButton = document.createElement('button');
+    saveButton.className = 'edit-modal-save';
+    saveButton.textContent = 'Guardar';
+    saveButton.addEventListener('click', function() {
+        const newText = input.value.trim();
+        if (newText === '') {
+            alert('Por favor ingresa un texto para la tarea.');
+            return;
+        }
+        updateTaskText(taskId, newText);
+        document.body.removeChild(modal);
+    });
+
+    const cancelButton = document.createElement('button');
+    cancelButton.className = 'edit-modal-cancel';
+    cancelButton.textContent = 'Cancelar';
+    cancelButton.addEventListener('click', function() {
+        document.body.removeChild(modal);
+    });
+
+    buttonsDiv.appendChild(saveButton);
+    buttonsDiv.appendChild(cancelButton);
+
+    modalContent.appendChild(title);
+    modalContent.appendChild(input);
+    modalContent.appendChild(buttonsDiv);
+
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+
+    input.focus();
+    input.select();
+
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+        }
+    });
+
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            saveButton.click();
+        }
+    });
+
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Escape') {
+            cancelButton.click();
+        }
+    });
 }
 
 addButton.addEventListener('click', addTask);
