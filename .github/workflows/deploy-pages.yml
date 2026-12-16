@@ -1,0 +1,86 @@
+name: Deploy Task Manager Environments
+
+on:
+  push:
+    branches:
+      - master
+      - beta
+      - development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: branch-master
+
+      - name: Checkout beta
+        uses: actions/checkout@v4
+        with:
+          ref: beta
+          path: branch-beta
+
+      - name: Checkout development
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          path: branch-development
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare environments
+        run: |
+          mkdir -p _site/prod
+          mkdir -p _site/beta
+          mkdir -p _site/dev
+
+          rsync -a --exclude='.git' --exclude='.github' branch-master/ _site/prod/
+          rsync -a --exclude='.git' --exclude='.github' branch-beta/ _site/beta/
+          rsync -a --exclude='.git' --exclude='.github' branch-development/ _site/dev/
+
+          cat > _site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+            <meta charset="UTF-8">
+            <title>Task Manager Environments</title>
+          </head>
+          <body>
+            <h1>Task Manager</h1>
+            <h2>Entornos disponibles</h2>
+            <ul>
+              <li><a href="./prod/">Producción</a></li>
+              <li><a href="./beta/">Beta</a></li>
+              <li><a href="./dev/">Desarrollo</a></li>
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
