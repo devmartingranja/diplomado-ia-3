@@ -1,7 +1,14 @@
 const taskInput = document.getElementById('taskInput');
 const addButton = document.getElementById('addButton');
 const taskList = document.getElementById('taskList');
+const completedCount = document.getElementById('completedCount');
+const totalCount = document.getElementById('totalCount');
+const progressFill = document.getElementById('progressFill');
+const emptyState = document.getElementById('emptyState');
+const filterButtons = document.querySelectorAll('.filter-btn');
+
 const STORAGE_KEY = 'tasks';
+let currentFilter = 'all';
 
 function getTasks() {
     const tasks = localStorage.getItem(STORAGE_KEY);
@@ -12,10 +19,44 @@ function saveTasks(tasks) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
+function getCompletedCount() {
+    return getTasks().filter(t => t.completed).length;
+}
+
+function getTotalCount() {
+    return getTasks().length;
+}
+
+function updateStats() {
+    const completed = getCompletedCount();
+    const total = getTotalCount();
+
+    completedCount.textContent = completed;
+    totalCount.textContent = total;
+
+    const percentage = total === 0 ? 0 : (completed / total) * 100;
+    progressFill.style.width = percentage + '%';
+}
+
+function getFilteredTasks() {
+    const tasks = getTasks();
+
+    switch(currentFilter) {
+        case 'pending':
+            return tasks.filter(t => !t.completed);
+        case 'completed':
+            return tasks.filter(t => t.completed);
+        case 'all':
+        default:
+            return tasks;
+    }
+}
+
 function renderTask(task) {
     const taskItem = document.createElement('li');
     taskItem.className = 'task-item';
     taskItem.dataset.taskId = task.id;
+    taskItem.dataset.status = task.completed ? 'completed' : 'pending';
 
     if (task.completed) {
         taskItem.classList.add('completed');
@@ -28,6 +69,7 @@ function renderTask(task) {
     checkbox.addEventListener('change', function() {
         taskItem.classList.toggle('completed');
         updateTaskStatus(task.id, checkbox.checked);
+        updateStats();
     });
 
     const taskTextSpan = document.createElement('span');
@@ -50,6 +92,8 @@ function renderTask(task) {
     deleteButton.addEventListener('click', function() {
         deleteTask(task.id);
         taskItem.remove();
+        updateStats();
+        applyFilter(currentFilter);
     });
 
     buttonsContainer.appendChild(editButton);
@@ -62,10 +106,33 @@ function renderTask(task) {
     taskList.appendChild(taskItem);
 }
 
-function loadTasks() {
-    const tasks = getTasks();
+function displayTasks(tasks) {
     taskList.innerHTML = '';
-    tasks.forEach(task => renderTask(task));
+
+    if (tasks.length === 0) {
+        emptyState.classList.add('show');
+    } else {
+        emptyState.classList.remove('show');
+        tasks.forEach(task => renderTask(task));
+    }
+}
+
+function applyFilter(filterType) {
+    currentFilter = filterType;
+    const filteredTasks = getFilteredTasks();
+    displayTasks(filteredTasks);
+
+    filterButtons.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.filter === filterType) {
+            btn.classList.add('active');
+        }
+    });
+}
+
+function loadTasks() {
+    updateStats();
+    applyFilter('all');
 }
 
 function addTask() {
@@ -85,7 +152,9 @@ function addTask() {
 
     tasks.push(newTask);
     saveTasks(tasks);
-    renderTask(newTask);
+
+    updateStats();
+    applyFilter(currentFilter);
 
     taskInput.value = '';
     taskInput.focus();
@@ -195,6 +264,12 @@ taskInput.addEventListener('keypress', function(event) {
     if (event.key === 'Enter') {
         addTask();
     }
+});
+
+filterButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+        applyFilter(this.dataset.filter);
+    });
 });
 
 loadTasks();
