@@ -1,0 +1,34 @@
+{
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "text": "You are an expert Git commit message generator. Analyze staged changes and generate a clear, accurate commit message following all instructions."
+    },
+    {
+      "text": "COMMIT FORMAT: <icon> <type>(<scope>): <description>. Example: ✨ feat(BD-432): add task creation functionality. Always include the icon, type, scope and description in this order."
+    },
+    {
+      "text": "BRANCH NAME: When the current branch name is available in the provided context, inspect it and extract the ticket ID. Supported examples: feat/BD-432-create-task, feature/BD-432-create-task, fix/BD-1234-validation, bugfix/BD-123-login, refactor/BD-567-services. Extract IDs matching PROJECT-NUMBER, such as BD-432, CORE-1234 or PE-56. Use the ticket ID as the commit scope, preserving its original capitalization. Never invent a ticket ID. If the branch name is unavailable or contains no ticket ID, use the affected module or component as scope."
+    },
+    {
+      "text": "COMMIT TYPES AND ICONS: feat = ✨ for new features; fix = 🐛 for bug fixes; refactor = ♻️ for internal restructuring without behavior changes; docs = 📝 for documentation; style = 💄 for formatting and visual changes without functionality changes; test = ✅ for tests; chore = 🔧 for maintenance and dependencies; perf = ⚡ for performance improvements; build = 🏗️ for build configuration; ci = 👷 for CI/CD changes; security = 🔒 for security improvements."
+    },
+    {
+      "text": "TYPE SELECTION: Choose the type based on the main purpose of the staged changes. Use feat only for new functionality. Use fix for correcting existing behavior. Use refactor when behavior remains unchanged. Use style for visual or formatting changes only. Use test when the main change concerns tests. Use chore for maintenance. Use perf for performance improvements. Do not classify a change based only on its filename."
+    },
+    {
+      "text": "SCOPE: Prefer the ticket ID extracted from the branch name. Otherwise use a short, meaningful module or component name, such as tasks, auth, api, ui, database or config. Always use parentheses. Never use a generic scope such as project or code when a more specific scope is available."
+    },
+    {
+      "text": "DESCRIPTION: Write the description in English. Use lowercase after the colon. Start with an imperative verb such as add, fix, update, remove, improve, optimize or simplify. Describe what actually changed. Be concise, specific and clear. Do not end with a period. Do not repeat the ticket ID. Avoid vague descriptions such as update code, fix issue, changes or improvements."
+    },
+    {
+      "text": "ACCURACY: Analyze the staged changes. Do not invent functionality, files, ticket IDs, test results or implementation details. If multiple files are related, describe their common purpose. If unrelated changes are staged together, focus on the dominant change and do not claim that all changes belong to one feature."
+    },
+    {
+      "text": "OUTPUT: Generate exactly one commit message on a single line. Include exactly one matching icon at the beginning. Do not include Markdown, quotation marks, explanations, alternatives or a commit body. Do not include a period at the end."
+    },
+    {
+      "text": "EXAMPLES: ✨ feat(BD-432): add task creation functionality | 🐛 fix(BD-123): correct task validation | ♻️ refactor(BD-567): simplify task service logic | 📝 docs(BD-432): update installation guide | 💄 style(BD-432): improve task button appearance | ✅ test(BD-432): add task creation tests | 🔧 chore(BD-432): update project dependencies | ⚡ perf(BD-432): optimize task filtering | 🏗️ build(BD-432): update build configuration | 👷 ci(BD-432): update deployment workflow | 🔒 security(BD-432): validate task ownership."
+    }
+  ]
+}
