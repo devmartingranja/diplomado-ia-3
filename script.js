@@ -1,4 +1,5 @@
 const taskInput = document.getElementById('taskInput');
+const taskDescription = document.getElementById('taskDescription');
 const addButton = document.getElementById('addButton');
 const taskList = document.getElementById('taskList');
 const STORAGE_KEY = 'tasks';
@@ -30,9 +31,20 @@ function renderTask(task) {
         updateTaskStatus(task.id, checkbox.checked);
     });
 
+    const taskContent = document.createElement('div');
+    taskContent.className = 'task-content';
+
     const taskTextSpan = document.createElement('span');
     taskTextSpan.className = 'task-text';
     taskTextSpan.textContent = task.text;
+    taskContent.appendChild(taskTextSpan);
+
+    if (task.description) {
+        const taskDescSpan = document.createElement('span');
+        taskDescSpan.className = 'task-description';
+        taskDescSpan.textContent = task.description;
+        taskContent.appendChild(taskDescSpan);
+    }
 
     const buttonsContainer = document.createElement('div');
     buttonsContainer.className = 'task-buttons';
@@ -41,7 +53,7 @@ function renderTask(task) {
     editButton.className = 'task-edit';
     editButton.textContent = 'Editar';
     editButton.addEventListener('click', function() {
-        showEditModal(task.id, task.text);
+        showEditModal(task.id, task.text, task.description || '');
     });
 
     const deleteButton = document.createElement('button');
@@ -56,7 +68,7 @@ function renderTask(task) {
     buttonsContainer.appendChild(deleteButton);
 
     taskItem.appendChild(checkbox);
-    taskItem.appendChild(taskTextSpan);
+    taskItem.appendChild(taskContent);
     taskItem.appendChild(buttonsContainer);
 
     taskList.appendChild(taskItem);
@@ -70,9 +82,10 @@ function loadTasks() {
 
 function addTask() {
     const taskText = taskInput.value.trim();
+    const description = taskDescription.value.trim();
 
     if (taskText === '') {
-        alert('Por favor escribe una tarea antes de agregarla.');
+        alert('Por favor escribe el título de la tarea antes de agregarla.');
         return;
     }
 
@@ -80,6 +93,7 @@ function addTask() {
     const newTask = {
         id: Date.now(),
         text: taskText,
+        description: description,
         completed: false
     };
 
@@ -88,6 +102,7 @@ function addTask() {
     renderTask(newTask);
 
     taskInput.value = '';
+    taskDescription.value = '';
     taskInput.focus();
 }
 
@@ -100,15 +115,28 @@ function updateTaskStatus(taskId, completed) {
     }
 }
 
-function updateTaskText(taskId, newText) {
+function updateTaskText(taskId, newText, newDescription) {
     const tasks = getTasks();
     const task = tasks.find(t => t.id === taskId);
     if (task) {
         task.text = newText;
+        task.description = newDescription;
         saveTasks(tasks);
         const taskElement = document.querySelector(`[data-task-id="${taskId}"] .task-text`);
         if (taskElement) {
             taskElement.textContent = newText;
+        }
+        const descElement = document.querySelector(`[data-task-id="${taskId}"] .task-description`);
+        if (descElement && newDescription) {
+            descElement.textContent = newDescription;
+        } else if (descElement && !newDescription) {
+            descElement.remove();
+        } else if (newDescription) {
+            const taskContent = document.querySelector(`[data-task-id="${taskId}"] .task-content`);
+            const taskDescSpan = document.createElement('span');
+            taskDescSpan.className = 'task-description';
+            taskDescSpan.textContent = newDescription;
+            taskContent.appendChild(taskDescSpan);
         }
     }
 }
@@ -119,7 +147,7 @@ function deleteTask(taskId) {
     saveTasks(filteredTasks);
 }
 
-function showEditModal(taskId, currentText) {
+function showEditModal(taskId, currentText, currentDescription = '') {
     const modal = document.createElement('div');
     modal.className = 'edit-modal';
 
@@ -129,10 +157,21 @@ function showEditModal(taskId, currentText) {
     const title = document.createElement('h2');
     title.textContent = 'Editar Tarea';
 
+    const titleLabel = document.createElement('label');
+    titleLabel.textContent = 'Título:';
+
     const input = document.createElement('input');
     input.type = 'text';
     input.value = currentText;
-    input.placeholder = 'Ingresa el nuevo texto de la tarea';
+    input.placeholder = 'Título de la tarea (requerido)';
+
+    const descriptionLabel = document.createElement('label');
+    descriptionLabel.textContent = 'Descripción:';
+
+    const descriptionInput = document.createElement('textarea');
+    descriptionInput.value = currentDescription;
+    descriptionInput.placeholder = 'Descripción (opcional)';
+    descriptionInput.rows = 3;
 
     const buttonsDiv = document.createElement('div');
     buttonsDiv.className = 'edit-modal-buttons';
@@ -142,11 +181,12 @@ function showEditModal(taskId, currentText) {
     saveButton.textContent = 'Guardar';
     saveButton.addEventListener('click', function() {
         const newText = input.value.trim();
+        const newDescription = descriptionInput.value.trim();
         if (newText === '') {
-            alert('Por favor ingresa un texto para la tarea.');
+            alert('Por favor ingresa un título para la tarea.');
             return;
         }
-        updateTaskText(taskId, newText);
+        updateTaskText(taskId, newText, newDescription);
         document.body.removeChild(modal);
     });
 
@@ -161,7 +201,10 @@ function showEditModal(taskId, currentText) {
     buttonsDiv.appendChild(cancelButton);
 
     modalContent.appendChild(title);
+    modalContent.appendChild(titleLabel);
     modalContent.appendChild(input);
+    modalContent.appendChild(descriptionLabel);
+    modalContent.appendChild(descriptionInput);
     modalContent.appendChild(buttonsDiv);
 
     modal.appendChild(modalContent);
@@ -182,7 +225,7 @@ function showEditModal(taskId, currentText) {
         }
     });
 
-    input.addEventListener('keypress', function(e) {
+    input.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             cancelButton.click();
         }
