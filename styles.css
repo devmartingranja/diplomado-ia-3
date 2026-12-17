@@ -85,6 +85,7 @@ h1 {
 
 .input-section {
   display: flex;
+  flex-direction: column;
   gap: 12px;
   margin-bottom: 30px;
 }
@@ -118,6 +119,36 @@ h1 {
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
+#taskDescription {
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--bg-light);
+  color: var(--text-primary);
+  font-weight: 500;
+  font-family: inherit;
+  resize: vertical;
+}
+
+#taskDescription::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+#taskDescription:hover {
+  border-color: var(--primary-light);
+  background: var(--surface);
+}
+
+#taskDescription:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
 #addButton {
   padding: 14px 32px;
   background: linear-gradient(
@@ -134,6 +165,7 @@ h1 {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
   white-space: nowrap;
+  align-self: flex-start;
 }
 
 #addButton:hover {
@@ -188,6 +220,21 @@ h1 {
   font-size: 15px;
   font-weight: 500;
   word-break: break-word;
+}
+
+.task-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-description {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  word-break: break-word;
+  margin-top: 4px;
 }
 
 .task-item.completed {
@@ -315,34 +362,56 @@ h1 {
   font-weight: 700;
 }
 
-.edit-modal-content input {
+.edit-modal-content label {
+  display: block;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+
+.edit-modal-content label:first-of-type {
+  margin-top: 0;
+}
+
+.edit-modal-content input,
+.edit-modal-content textarea {
   width: 100%;
   padding: 14px 18px;
   border: 2px solid var(--border);
   border-radius: 12px;
   font-size: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   background: var(--bg-light);
   color: var(--text-primary);
   font-weight: 500;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
 }
 
-.edit-modal-content input::placeholder {
+.edit-modal-content input::placeholder,
+.edit-modal-content textarea::placeholder {
   color: var(--text-secondary);
   opacity: 0.7;
 }
 
-.edit-modal-content input:hover {
+.edit-modal-content input:hover,
+.edit-modal-content textarea:hover {
   border-color: var(--primary-light);
   background: var(--surface);
 }
 
-.edit-modal-content input:focus {
+.edit-modal-content input:focus,
+.edit-modal-content textarea:focus {
   outline: none;
   border-color: var(--primary);
   background: var(--surface);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.edit-modal-content textarea {
+  resize: vertical;
 }
 
 .edit-modal-buttons {
@@ -414,6 +483,11 @@ h1 {
   }
 
   #taskInput {
+    padding: 12px 15px;
+    font-size: 15px;
+  }
+
+  #taskDescription {
     padding: 12px 15px;
     font-size: 15px;
   }
